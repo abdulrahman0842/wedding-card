@@ -8,13 +8,18 @@ function parse24HourTime(timeStr = '00:00') {
   if (!match) return '00:00';
 
   let hours = Number(match[1]);
-  const minutes = match[2];
+  const minutes = Number(match[2]);
   const meridiem = match[3]?.toUpperCase();
 
-  if (meridiem === 'PM' && hours < 12) hours += 12;
-  if (meridiem === 'AM' && hours === 12) hours = 0;
+  if (minutes > 59 || hours > 23) return '00:00';
 
-  return `${String(hours).padStart(2, '0')}:${minutes}`;
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return '00:00';
+    if (meridiem === 'PM' && hours < 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+  }
+
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 }
 
 /** Absolute instants for an event, built with the explicit wedding-timezone offset. */
@@ -68,7 +73,14 @@ export function formatTime12(hhmm) {
 
 export const formatTimeRange = (event) => {
   if (event.time) return event.time;
-  return `${formatTime12(event.startTime)} – ${formatTime12(event.endTime)}`;
+
+  if (event.startTime && event.endTime) {
+    return `${formatTime12(event.startTime)} – ${formatTime12(event.endTime)}`;
+  }
+
+  if (event.startTime) return formatTime12(event.startTime);
+
+  return 'Time to be announced';
 };
 
 /**
